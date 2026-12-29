@@ -166,6 +166,8 @@ class WurbRaspberryPi(object):
                         if free_disk >= free_disk_limit:
                             # Return path.
                             return pathlib.Path(used_dir_path, rec_dir).resolve()
+                        else:
+                            used_dir_path = None
 
             message = "Not enough space left to store recordings."
             self.logger.error(message)
