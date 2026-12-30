@@ -176,9 +176,14 @@ class AudioCapture:
             )
 
             self.capture_is_running = True
+
             # Time related.
-            calculated_time_s = time.time()
-            time_increment_s = self.mic_out_buffer_size / self.sampling_freq_hz
+            input_buffer_base_time = stream.time
+            stream_start_real_time = time.time()
+            # OLD: Not used.
+            # calculated_time_s = time.time()
+            # time_increment_s = self.mic_out_buffer_size / self.sampling_freq_hz
+
             # Empty numpy buffer.
             in_buffer_int16 = numpy.array([], dtype=numpy.int16)
             #
@@ -198,19 +203,15 @@ class AudioCapture:
                     time_info = callback_list[2]
                     status = callback_list[3]
 
+                    last_input_adc_time = (
+                        stream_start_real_time
+                        + time_info.inputBufferAdcTime
+                        - input_buffer_base_time
+                    )
+                    last_input_detector_time = time.time()
+
                     if status:
                         self.logger.debug("AudioCapture - Status: " + str(status))
-
-                    # if len(input_stream_list) > 5:
-                    #     print(
-                    #         "CAPTURE: Frame count: ",
-                    #         frame_count,
-                    #         " List length: ",
-                    #         len(input_stream_list),
-                    #     )
-                    # print("CAPTURE: AdcTime: ", time_info.inputBufferAdcTime)
-                    # print("CAPTURE: currentTime: ", time_info.currentTime)
-                    # print("CAPTURE: time.time(): ", time.time())
 
                     # Concatenate
                     in_buffer_int16 = numpy.concatenate((in_buffer_int16, in_buffer))
@@ -219,14 +220,19 @@ class AudioCapture:
                         data_int16 = in_buffer_int16[0 : self.mic_out_buffer_size]
                         in_buffer_int16 = in_buffer_int16[self.mic_out_buffer_size :]
 
+                        # Use last read adc time and subtract remaining buffer expressed in sec.
+                        device_time = (
+                            last_input_adc_time
+                            - len(in_buffer_int16) / self.sampling_freq_hz
+                        )
+                        # Used to detect time drift.
+                        detector_time = (
+                            last_input_detector_time
+                            - len(in_buffer_int16) / self.sampling_freq_hz
+                        )
+
                         # Put data on queues in the queue list.
                         for data_queue in self.out_queue_list:
-                            # Time rounded to half sec.
-                            calculated_time_s += time_increment_s
-                            # device_time = int((calculated_time_s) * 2) / 2
-                            device_time = round(calculated_time_s, 4)
-                            # Used to detect time drift.
-                            detector_time = time.time()
                             # Copy data.
                             data_int16_copy = data_int16.copy()
                             # Put together.
