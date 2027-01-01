@@ -24,9 +24,9 @@ class SunMoon:
 
     def get_sun_moon_info(
         self,
-        latitude=60.0,
-        longitude=15.0,
-        date=str(datetime.date.today()),
+        latitude,
+        longitude,
+        date,
     ):
         """ """
         # Date and position formats.

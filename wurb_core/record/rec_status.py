@@ -56,7 +56,10 @@ class RecStatus(object):
                 self.logger.info(message)
                 return
 
-            sun_moon_dict = wurb_core.sun_moon.get_sun_moon_info(latitude, longitude)
+            date_local = datetime.datetime.now().date()
+            sun_moon_dict = wurb_core.sun_moon.get_sun_moon_info(
+                latitude, longitude, date_local
+            )
 
             if sun_moon_dict:
                 sunset = sun_moon_dict.get("sunset_local", None)

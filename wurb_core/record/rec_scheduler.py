@@ -140,7 +140,7 @@ class WurbScheduler(object):
         longitude_short = round(longitude, 2)
 
         sun_moon_dict = wurb_core.sun_moon.get_sun_moon_info(
-            latitude_short, longitude_short
+            latitude_short, longitude_short, date_local
         )
 
         used_key = (

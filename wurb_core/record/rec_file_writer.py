@@ -255,7 +255,10 @@ class RecFileWriter(object):
         else:
             metadata["latitude"] = str(latitude)
             metadata["longitude"] = str(longitude)
-            sun_moon_dict = wurb_core.sun_moon.get_sun_moon_info(latitude, longitude)
+            date_local = datetime.datetime.now().date()
+            sun_moon_dict = wurb_core.sun_moon.get_sun_moon_info(
+                latitude, longitude, date_local
+            )
             metadata["sunsetLocal"] = str(sun_moon_dict.get("sunset_local", ""))
             metadata["sunriseLocal"] = str(sun_moon_dict.get("sunrise_local", ""))
             metadata["moonPhase"] = sun_moon_dict.get("moon_phase_detailed", "")
